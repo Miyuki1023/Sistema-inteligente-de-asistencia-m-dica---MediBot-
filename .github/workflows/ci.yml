@@ -1,0 +1,37 @@
+name: CI/CD Pipeline - MediBot UTP
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: (a) Obtener código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: (b) Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: (c) Ejecutar pruebas automatizadas (pytest)
+        run: pytest -v
+
+      - name: (d) Construir imagen Docker
+        run: docker build -t medibot-utp:${{ github.sha }} -t medibot-utp:latest .
+
+      - name: (e) Verificación de imagen y despliegue simulado
+        run: |
+          docker images medibot-utp:latest
+          echo "Imagen medibot-utp:latest validada y lista para despliegue."

@@ -1,0 +1,60 @@
+services:
+  - type: web
+    name: medibot-utp-backend
+    env: python
+    region: oregon
+    branch: main
+    root_dir: .
+    build_command: "pip install --upgrade pip && pip install -r requirements.txt"
+    start_command: "streamlit run app/main.py --server.port $PORT --server.address 0.0.0.0 --server.headless true"
+    env_vars:
+      # --- Base de datos (secreto: configúralo en Render Dashboard) ---
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_PATH
+        value: /tmp/medibot.db
+
+      # --- IA (secreto: configúralo en Render Dashboard) ---
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+
+      # --- Correo SMTP (valores por defecto; USER y PASSWORD van en el dashboard) ---
+      - key: SMTP_SERVER
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_NAME
+        value: MediBot - Centro de Salud Integral San Martín
+
+      # --- WhatsApp WAHA (URL y API KEY van en el dashboard; sesión por defecto) ---
+      - key: WAHA_API_URL
+        sync: false
+      - key: WAHA_SESSION
+        value: default
+      - key: WAHA_API_KEY
+        value: medibot123
+
+      # --- Admin de WhatsApp ---
+      - key: WHATSAPP_ADMIN_NUMBER
+        value: 51936693905
+
+      # --- Producción / Streamlit ---
+      - key: ENVIRONMENT
+        value: production
+      - key: STREAMLIT_SERVER_PORT
+        value: "10000"
+      - key: STREAMLIT_SERVER_ADDRESS
+        value: 0.0.0.0
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: "true"
+      - key: STREAMLIT_SERVER_ENABLE_CORS
+        value: "false"
+      - key: STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION
+        value: "false"
+    healthcheck_path: /_stcore/health

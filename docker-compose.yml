@@ -1,0 +1,44 @@
+services:
+  medibot-app:
+    build: .
+    container_name: medibot-streamlit
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      - DB_PATH=/app/data/medibot.db
+      - WAHA_API_URL=https://wa.me/51936693905?text=Hola,%20quiero%20agendar%20una%20cita%20m%C3%A9dica.
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - waha
+    restart: unless-stopped
+
+  medibot-webhook:
+    build: .
+    container_name: medibot-webhook
+    ports:
+      - "5000:5000"
+    command: python -m app.webhook_whatsapp
+    env_file:
+      - .env
+    environment:
+      - WAHA_API_URL=https://wa.me/51936693905?text=Hola,%20quiero%20agendar%20una%20cita%20m%C3%A9dica.
+      - WHATSAPP_WEBHOOK_VERIFY_TOKEN=${WHATSAPP_WEBHOOK_VERIFY_TOKEN:-medibot_webhook_2026}
+      - WHATSAPP_ADMIN_NUMBER=${WHATSAPP_ADMIN_NUMBER:-}
+    depends_on:
+      - waha
+      - medibot-app
+    restart: unless-stopped
+
+  waha:
+    image: devlikeapro/waha
+    container_name: medibot-waha
+    ports:
+      - "3000:3000"
+    environment:
+      - WAHA_API_KEY=${WAHA_API_KEY:-medibot123}
+      - WAHA_DASHBOARD_USERNAME=admin
+      - WAHA_DASHBOARD_PASSWORD=admin
+    restart: unless-stopped
